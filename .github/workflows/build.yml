@@ -40,7 +40,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
         with:
           add-job-summary: 'on-failure'
 
@@ -90,13 +90,24 @@ jobs:
           retention-days: 1
       
       - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         if: always() && github.event_name != 'workflow_dispatch'
         with:
           files: |
             rpa-worker-application/build/test-results/**/*.xml
             rpa-worker-common/build/test-results/**/*.xml
   
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run zizmor
+        run: |
+          pipx install 'zizmor==1.24.1'
+          zizmor --config .github/zizmor.yml --format=github .
+
   windows_test:
     if: github.event_name != 'workflow_dispatch'
     runs-on: windows-2025
@@ -112,7 +123,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
         with: 
           add-job-summary: 'never'
 
@@ -139,7 +150,7 @@ jobs:
           retention-days: 1
 
       - name: Publish Windows Re-Test Results
-        uses: EnricoMi/publish-unit-test-result-action/windows@v2
+        uses: EnricoMi/publish-unit-test-result-action/windows@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         if: always()
         with:
           check_name: 'Windows Test Results'
@@ -230,7 +241,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Build
         run: |
@@ -261,7 +272,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
         
       - name: Set TEMP to D:/Temp
         run: |
@@ -296,7 +307,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Build
         run: |
@@ -326,7 +337,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Build
         run: |
@@ -386,7 +397,7 @@ jobs:
             secret/data/products/rpa/ci/worker_e2e_secrets_aws secretAccessKey  | CAMUNDA_E2E_SECRETS_AWS_SECRETACCESSKEY ;
       
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Download Artefacts
         uses: actions/download-artifact@v4
@@ -456,7 +467,7 @@ jobs:
           retention-days: 1
           
       - name: Publish E2E Test Results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         if: always()
         with:
           check_name: "E2E Test Results (${{ matrix.camunda_version }})"
@@ -681,7 +692,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Download Artefacts
         uses: actions/download-artifact@v4
@@ -709,7 +720,7 @@ jobs:
           retention-days: 1
 
       - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action/windows@v2
+        uses: EnricoMi/publish-unit-test-result-action/windows@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         if: always()
         with:
           comment_mode: 'off'
@@ -734,7 +745,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Download Artefacts
         uses: actions/download-artifact@v4
@@ -763,7 +774,7 @@ jobs:
           retention-days: 1
 
       - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action/macos@v2
+        uses: EnricoMi/publish-unit-test-result-action/macos@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         if: always()
         with:
           comment_mode: 'off'
@@ -789,7 +800,7 @@ jobs:
           fetch-tags: true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
 
       - name: Download Artefacts
         uses: actions/download-artifact@v4
@@ -818,7 +829,7 @@ jobs:
           retention-days: 1
 
       - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action/macos@v2
+        uses: EnricoMi/publish-unit-test-result-action/macos@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         if: always()
         with:
           comment_mode: 'off'
@@ -866,7 +877,7 @@ jobs:
           fetch-tags: true
           
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5.0.0
+        uses: gradle/actions/setup-gradle@4d9f0ba0025fe599b4ebab900eb7f3a1d93ef4c2 # v5.0.0
       
       - name: Download Release Artefacts
         uses: actions/download-artifact@v4
