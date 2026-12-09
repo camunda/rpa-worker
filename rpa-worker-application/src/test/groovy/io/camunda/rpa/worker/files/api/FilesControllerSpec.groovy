@@ -181,6 +181,11 @@ class FilesControllerSpec extends Specification implements PublisherUtils {
 			return data.then()
 		}
 
+		and: "Files that failed are removed, so no empty or partial file is left behind"
+		1 * io.deleteIfExists(file1Destination)
+		1 * io.deleteIfExists(file2Destination)
+		0 * io.deleteIfExists(file3Destination)
+
 		and:
 		r.size() == 3
 		r['input/file1.txt'].result() == "NOT_FOUND"
@@ -188,6 +193,37 @@ class FilesControllerSpec extends Specification implements PublisherUtils {
 		r['input/file3.txt'].result() == "OK"
 	}
 	
+	void "Reports the original error when the failed file cannot be removed"() {
+		given:
+		stubbedResponseGenerator.stubbedResponse("DocumentClient", "getDocument", _) >> Mono.empty()
+		Path destination = workspace.path().resolve("input/file1.txt")
+		filesService.getDocument("document-id-1", "store-id", _) >> Flux.empty()
+
+		when:
+		Map<String, FilesController.RetrieveFileResult> r = block(controller.retrieveFiles("workspace123456", [
+				"input/file1.txt": new ZeebeDocumentDescriptor(
+						"store-id",
+						"document-id-1",
+						new ZeebeDocumentDescriptor.Metadata(
+								"text/plain",
+								"file1.txt",
+								null,
+								123,
+								null,
+								null,
+								[:]),
+						"f1hash")
+		])).getBody()
+
+		then:
+		1 * io.write(_ as Flux<DataBuffer>, destination) >> Mono.error(new IOException("Disk full"))
+		1 * io.deleteIfExists(destination) >> { throw new UncheckedIOException(new IOException("Access denied")) }
+
+		and:
+		r['input/file1.txt'].result() == "ERROR"
+		r['input/file1.txt'].details() == "IOException: Disk full"
+	}
+
 	void "Returns stubbed response for upload"() {
 		given:
 		ResponseEntity<?> stubbedResponse = Stub()

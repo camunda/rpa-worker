@@ -218,7 +218,28 @@ public class DefaultIO implements IO {
 
 	@Override
 	public Mono<Void> write(Publisher<DataBuffer> source, Path destination, OpenOption... openOptions) {
-		return DataBufferUtils.write(source, destination, openOptions);
+		/*
+		 * Not DataBufferUtils.write(Publisher, Path): it writes through an AsynchronousFileChannel, which on
+		 * Windows rejects direct buffers from a shared Arena (JDK-8357847) - and Netty allocates those on
+		 * Java 25. Writing through a stream copies to a heap array instead. The writes block, so they happen
+		 * on the IO scheduler, not on the thread that emits the buffers (often a Netty event loop).
+		 * https://github.com/camunda/rpa-worker/issues/265
+		 */
+		return Flux.using(
+						() -> Files.newOutputStream(destination, openOptions),
+						out -> DataBufferUtils.write(Flux.from(source).publishOn(ioScheduler), out),
+						out -> {
+							try {
+								out.close();
+							}
+							catch (IOException ioex) {
+								throw new UncheckedIOException(ioex);
+							}
+						})
+				.doOnNext(DataBufferUtils.releaseConsumer())
+				.doOnDiscard(DataBuffer.class, DataBufferUtils::release)
+				.subscribeOn(ioScheduler)
+				.then();
 	}
 
 	@Override

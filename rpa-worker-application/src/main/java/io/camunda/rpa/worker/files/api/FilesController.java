@@ -110,6 +110,11 @@ class FilesController {
 										filesService.getDocument(kv.getValue().documentId(), kv.getValue().storeId(), kv.getValue().contentHash()),
 										ws.path().resolve(kv.getKey()))
 
+								/* Don't leave an empty or partial file behind that looks like a retrieved document */
+								.onErrorResume(thrown -> io.supply(() -> io.deleteIfExists(ws.path().resolve(kv.getKey())))
+										.onErrorResume(_ -> Mono.empty())
+										.then(Mono.error(thrown)))
+
 								.then(Mono.just(Map.entry(kv.getKey(),
 										new RetrieveFileResult("OK", null))))
 								.onErrorResume(WebClientResponseException.NotFound.class, _ -> Mono.just(Map.entry(kv.getKey(),
