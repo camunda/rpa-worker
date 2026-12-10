@@ -6,6 +6,7 @@ metadata:
 spec:
   repo: https://helm.releases.hashicorp.com
   chart: vault
+  version: 0.35.0
   targetNamespace: vault
   valuesContent: |-
     server:
